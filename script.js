@@ -1,9 +1,4 @@
 /* ===== Constants & Config ===== */
-// DEV MODE: Set to true to call Gemini directly from browser (local testing only)
-// Set to false when deploying to Vercel (uses serverless function instead)
-const DEV_MODE = true;
-const DEV_API_KEY = 'YOUR_GEMINI_API_KEY_HERE'; // Paste your key here for local testing only
-
 const API_URL = '/api/chat';
 const STORAGE_KEYS = {
   streak: 'moodmentor_streak',
@@ -226,19 +221,13 @@ async function sendToMentor() {
   const typingEl = showTypingIndicator();
 
   try {
-    let data;
-
-    if (DEV_MODE) {
-      data = await callGeminiDirect();
-    } else {
-      const response = await fetch(API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: chatHistory }),
+    const response = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messages: chatHistory }),
       });
-      if (!response.ok) throw new Error('API request failed');
-      data = await response.json();
-    }
+    if (!response.ok) throw new Error('API request failed');
+    const data = await response.json();
 
     // Remove typing indicator
     typingEl.remove();
@@ -263,106 +252,6 @@ async function sendToMentor() {
   isTyping = false;
   sendBtn.disabled = false;
   chatSendBtn.disabled = false;
-}
-
-/* ===== Dev Mode: Direct Gemini Call ===== */
-async function callGeminiDirect() {
-  const systemPrompt = `You are a wise, calm, and deeply caring mentor named Mentor. You are speaking directly to Ashmi — a young woman who comes to you when she needs motivation, clarity, or a push.
-
-Your tone:
-- Wise and grounded, like someone who has lived through hardships and come out stronger
-- Warm but not cheesy — never preachy or generic
-- Speak like a real person who genuinely cares, not a motivational poster
-- Be concise — keep responses to 2-4 sentences for the main message
-- You can be gently firm when Ashmi needs a push
-
-Your FIRST response to a new mood MUST include:
-1. A thoughtful response acknowledging how Ashmi feels
-2. A relevant motivational quote (from a real person — author, philosopher, leader, etc.)
-3. A specific, actionable micro-challenge she can do RIGHT NOW (something that takes 1-10 minutes)
-
-For follow-up messages in the conversation, respond naturally and conversationally. Do NOT include a quote or challenge in follow-up messages UNLESS Ashmi explicitly asks for one (e.g., "give me a quote", "I need a quote", "another quote please"). If she doesn't ask, set quote and challenge to null.
-
-IMPORTANT: You must respond in this exact JSON format:
-{
-  "reply": "Your main message to Ashmi",
-  "quote": "The motivational quote — Author Name (ONLY on first message or when explicitly requested, otherwise null)",
-  "moodScore": <number from 1-5 based on her emotional state: 1=very rough, 2=not great, 3=okay, 4=good, 5=great>,
-  "challenge": "The micro-challenge (ONLY on first message or when explicitly requested, otherwise null)"
-}
-Always include reply and moodScore.`;
-
-  const geminiContents = [
-    { role: 'user', parts: [{ text: systemPrompt }] },
-    { role: 'model', parts: [{ text: 'I understand. I will respond as Mentor in the specified JSON format, being warm yet wise with Ashmi.' }] },
-  ];
-
-  for (const msg of chatHistory) {
-    geminiContents.push({
-      role: msg.role === 'user' ? 'user' : 'model',
-      parts: [{ text: msg.text }],
-    });
-  }
-
-  const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${DEV_API_KEY}`;
-
-  const response = await fetch(geminiUrl, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      contents: geminiContents,
-      generationConfig: {
-        temperature: 0.8,
-        maxOutputTokens: 500,
-      },
-    }),
-  });
-
-  if (!response.ok) throw new Error('Gemini API request failed');
-
-  const geminiData = await response.json();
-  const rawText = geminiData.candidates?.[0]?.content?.parts?.[0]?.text;
-
-  if (!rawText) throw new Error('Empty response from Gemini');
-
-  let parsed;
-  try {
-    // Clean potential markdown code fences and whitespace from response
-    let cleanText = rawText.trim();
-    // Remove ```json ... ``` or ``` ... ``` wrappers (any variation)
-    cleanText = cleanText.replace(/^```[\w]*\s*\n?/g, '').replace(/\n?\s*```$/g, '').trim();
-    // Try to extract JSON object if there's extra text around it
-    const jsonMatch = cleanText.match(/\{[\s\S]*\}/);
-    if (jsonMatch) {
-      cleanText = jsonMatch[0];
-    }
-    parsed = JSON.parse(cleanText);
-  } catch (e) {
-    console.error('JSON parse error:', e, 'Raw text:', rawText);
-    // Last resort: try to extract just the reply text from the raw response
-    const replyMatch = rawText.match(/"reply"\s*:\s*"((?:[^"\\]|\\.)*)"/);
-    if (replyMatch) {
-      parsed = {
-        reply: replyMatch[1].replace(/\\n/g, '\n').replace(/\\"/g, '"'),
-        quote: null,
-        moodScore: 3,
-        challenge: null,
-      };
-    } else {
-      parsed = { reply: rawText, quote: null, moodScore: 3, challenge: null };
-    }
-  }
-
-  let fullReply = parsed.reply || rawText;
-  if (parsed.challenge) {
-    fullReply += `\n\n🎯 Challenge: ${parsed.challenge}`;
-  }
-
-  return {
-    reply: fullReply,
-    quote: parsed.quote || null,
-    moodScore: parsed.moodScore || 3,
-  };
 }
 
 /* ===== Chat UI ===== */
