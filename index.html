@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MoodMentor — Your Daily Motivation</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <header class="top-bar">
+    <div class="streak-badge" id="streakBadge">
+      <span class="flame">🔥</span>
+      <span class="streak-count" id="streakCount">0</span>
+    </div>
+    <div class="top-bar-title">MoodMentor</div>
+    <button class="favorites-btn" id="favoritesBtn" aria-label="Open favorites">
+      <span class="heart-icon">♡</span>
+      <span>Favorites</span>
+    </button>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main-content">
+
+    <!-- Greeting Section -->
+    <section class="greeting-section" id="greetingSection">
+      <h1 class="greeting-text" id="greetingText">Good evening, Ashmi</h1>
+      <p class="streak-message" id="streakMessage">You've shown up 0 days in a row 🔥</p>
+    </section>
+
+    <!-- Mood Input Section -->
+    <section class="mood-input-section" id="moodInputSection">
+      <div class="mood-input-wrapper">
+        <input
+          type="text"
+          class="mood-input"
+          id="moodInput"
+          placeholder="How are you feeling right now?"
+          autocomplete="off"
+        >
+        <button class="send-btn" id="sendBtn" aria-label="Send">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13"></line>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+          </svg>
+        </button>
+      </div>
+      <div class="suggestions" id="suggestions">
+        <span class="suggestion-label">try:</span>
+        <button class="suggestion-chip" data-text="I feel stuck today">"I feel stuck today"</button>
+        <button class="suggestion-chip" data-text="I'm anxious about tomorrow">"I'm anxious about tomorrow"</button>
+        <button class="suggestion-chip" data-text="I just need a push">"I just need a push"</button>
+      </div>
+    </section>
+
+    <!-- Chat Section -->
+    <section class="chat-section" id="chatSection" style="display: none;">
+      <div class="chat-container" id="chatContainer">
+        <!-- Chat messages will be injected here -->
+      </div>
+      <div class="chat-input-wrapper">
+        <input
+          type="text"
+          class="chat-input"
+          id="chatInput"
+          placeholder="Reply to your mentor..."
+          autocomplete="off"
+        >
+        <button class="send-btn chat-send-btn" id="chatSendBtn" aria-label="Send reply">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13"></line>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+          </svg>
+        </button>
+      </div>
+      <button class="new-session-btn" id="newSessionBtn">+ New Session</button>
+    </section>
+
+    <!-- Mood Heatmap Section -->
+    <section class="heatmap-section" id="heatmapSection">
+      <div class="heatmap-header">
+        <button class="heatmap-nav" id="heatmapPrev" aria-label="Previous month">←</button>
+        <h2 class="heatmap-title" id="heatmapTitle">March 2026</h2>
+        <button class="heatmap-nav" id="heatmapNext" aria-label="Next month">→</button>
+      </div>
+      <div class="heatmap-days-header">
+        <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+      </div>
+      <div class="heatmap-grid" id="heatmapGrid">
+        <!-- Heatmap cells will be injected here -->
+      </div>
+      <div class="heatmap-legend">
+        <span class="legend-label">Rough</span>
+        <span class="legend-cell" style="background: var(--pastel-pink)"></span>
+        <span class="legend-cell" style="background: var(--pastel-peach)"></span>
+        <span class="legend-cell" style="background: var(--pastel-yellow)"></span>
+        <span class="legend-cell" style="background: var(--pastel-mint)"></span>
+        <span class="legend-cell" style="background: var(--pastel-green)"></span>
+        <span class="legend-label">Great</span>
+      </div>
+      <!-- Tooltip for heatmap cells -->
+      <div class="heatmap-tooltip" id="heatmapTooltip" style="display: none;"></div>
+    </section>
+
+  </main>
+
+  <!-- Favorites Sidebar -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <aside class="favorites-sidebar" id="favoritesSidebar">
+    <div class="sidebar-header">
+      <h2>♡ Favorite Quotes</h2>
+      <button class="sidebar-close" id="sidebarClose" aria-label="Close sidebar">×</button>
+    </div>
+    <div class="sidebar-content" id="sidebarContent">
+      <p class="empty-favorites" id="emptyFavorites">No favorite quotes yet. Heart a quote to save it here!</p>
+      <!-- Favorite quote cards will be injected here -->
+    </div>
+  </aside>
+
+  <script src="script.js"></script>
+</body>
+</html>
