@@ -4,6 +4,7 @@ const STORAGE_KEYS = {
   streak: 'moodmentor_streak',
   journal: 'moodmentor_journal',
   favorites: 'moodmentor_favorites',
+  recentQuotes: 'moodmentor_recent_quotes',
 };
 
 const SUGGESTIONS = [
@@ -221,10 +222,11 @@ async function sendToMentor() {
   const typingEl = showTypingIndicator();
 
   try {
+    const recentQuotes = getRecentQuotes();
     const response = await fetch(API_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ messages: chatHistory }),
+      body: JSON.stringify({ messages: chatHistory, recentQuotes }),
       });
     if (!response.ok) throw new Error('API request failed');
     const data = await response.json();
@@ -236,6 +238,8 @@ async function sendToMentor() {
     chatHistory.push({ role: 'mentor', text: data.reply });
 
     await addMentorMessage(data.reply, data.quote, data.moodScore);
+
+    if (data.quote) saveRecentQuote(data.quote);
 
     // Save mood to journal (only on first message)
     if (chatHistory.filter((m) => m.role === 'user').length === 1 && data.moodScore) {
@@ -527,4 +531,19 @@ function openSidebar() {
 function closeSidebar() {
   favoritesSidebar.classList.remove('active');
   sidebarOverlay.classList.remove('active');
+}
+
+/* ===== Recent Quotes Tracking ===== */
+function getRecentQuotes() {
+  const data = localStorage.getItem(STORAGE_KEYS.recentQuotes);
+  return data ? JSON.parse(data) : [];
+}
+
+function saveRecentQuote(quote) {
+  const quotes = getRecentQuotes();
+  if (!quotes.includes(quote)) {
+    quotes.push(quote);
+    if (quotes.length > 30) quotes.shift();
+    localStorage.setItem(STORAGE_KEYS.recentQuotes, JSON.stringify(quotes));
+  }
 }

@@ -3,7 +3,7 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const { messages } = req.body;
+  const { messages, recentQuotes } = req.body;
   if (!messages || !Array.isArray(messages) || messages.length === 0) {
     return res.status(400).json({ error: 'Messages are required' });
   }
@@ -36,7 +36,11 @@ IMPORTANT: You must respond in this exact JSON format:
   "moodScore": <number from 1-5 based on her emotional state: 1=very rough, 2=not great, 3=okay, 4=good, 5=great>,
   "challenge": "The micro-challenge (ONLY on first message or when explicitly requested, otherwise null)"
 }
-Always include reply and moodScore.`;
+Always include reply and moodScore.${
+    recentQuotes && recentQuotes.length > 0
+      ? `\n\nIMPORTANT: Do NOT use any of these quotes — Ashmi has already seen them recently:\n${recentQuotes.map((q) => `- "${q}"`).join('\n')}\nPick a DIFFERENT quote she hasn't heard before. Draw from diverse sources — ancient philosophers, modern leaders, poets, scientists, athletes, writers from around the world.`
+      : ''
+  }`;
 
   // Build Gemini conversation
   const geminiContents = [];
